@@ -14,13 +14,264 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      characters: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          main_photo: string | null
+          name: string
+          nickname: string
+          owner_id: string
+          traits: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string
+          id?: string
+          main_photo?: string | null
+          name: string
+          nickname?: string
+          owner_id: string
+          traits?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          main_photo?: string | null
+          name?: string
+          nickname?: string
+          owner_id?: string
+          traits?: string
+        }
+        Relationships: []
+      }
+      episodes: {
+        Row: {
+          created_at: string
+          id: string
+          number: number
+          owner_id: string
+          saga_id: string
+          script: Json
+          status: string
+          summary: string
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          number: number
+          owner_id: string
+          saga_id: string
+          script: Json
+          status?: string
+          summary: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          number?: number
+          owner_id?: string
+          saga_id?: string
+          script?: Json
+          status?: string
+          summary?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "episodes_saga_id_fkey"
+            columns: ["saga_id"]
+            isOneToOne: false
+            referencedRelation: "sagas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      generation_jobs: {
+        Row: {
+          created_at: string
+          episode_number: number
+          finished_at: string | null
+          id: string
+          message: string
+          owner_id: string
+          saga_id: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          episode_number: number
+          finished_at?: string | null
+          id?: string
+          message?: string
+          owner_id: string
+          saga_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          episode_number?: number
+          finished_at?: string | null
+          id?: string
+          message?: string
+          owner_id?: string
+          saga_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "generation_jobs_saga_id_fkey"
+            columns: ["saga_id"]
+            isOneToOne: false
+            referencedRelation: "sagas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      panels: {
+        Row: {
+          content: Json
+          episode_id: string
+          id: string
+          image_path: string
+          number: number
+          owner_id: string
+        }
+        Insert: {
+          content: Json
+          episode_id: string
+          id?: string
+          image_path: string
+          number: number
+          owner_id: string
+        }
+        Update: {
+          content?: Json
+          episode_id?: string
+          id?: string
+          image_path?: string
+          number?: number
+          owner_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "panels_episode_id_fkey"
+            columns: ["episode_id"]
+            isOneToOne: false
+            referencedRelation: "episodes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      photos: {
+        Row: {
+          character_id: string
+          created_at: string
+          id: string
+          owner_id: string
+          path: string
+        }
+        Insert: {
+          character_id: string
+          created_at?: string
+          id?: string
+          owner_id: string
+          path: string
+        }
+        Update: {
+          character_id?: string
+          created_at?: string
+          id?: string
+          owner_id?: string
+          path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "photos_character_id_fkey"
+            columns: ["character_id"]
+            isOneToOne: false
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sagas: {
+        Row: {
+          bible: Json
+          character_ids: string[]
+          created_at: string
+          id: string
+          lease_token: string | null
+          lease_until: string | null
+          next_due: string
+          owner_id: string
+          pause_reason: string | null
+          premise: string
+          status: string
+          title: string
+          tone: string
+          visual_style: string
+        }
+        Insert: {
+          bible: Json
+          character_ids?: string[]
+          created_at?: string
+          id?: string
+          lease_token?: string | null
+          lease_until?: string | null
+          next_due?: string
+          owner_id: string
+          pause_reason?: string | null
+          premise: string
+          status?: string
+          title: string
+          tone?: string
+          visual_style?: string
+        }
+        Update: {
+          bible?: Json
+          character_ids?: string[]
+          created_at?: string
+          id?: string
+          lease_token?: string | null
+          lease_until?: string | null
+          next_due?: string
+          owner_id?: string
+          pause_reason?: string | null
+          premise?: string
+          status?: string
+          title?: string
+          tone?: string
+          visual_style?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      claim_saga: {
+        Args: { p_id: string; p_manual?: boolean; p_owner: string }
+        Returns: Json
+      }
+      finish_saga_episode: {
+        Args: {
+          p_id: string
+          p_number: number
+          p_owner: string
+          p_panels: Json
+          p_script: Json
+          p_summary: string
+          p_title: string
+          p_token: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never

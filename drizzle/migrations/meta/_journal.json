@@ -8,6 +8,13 @@
       "when": 1795959726493,
       "tag": "0000_private_saga_engine",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795960018059,
+      "tag": "0001_saga_generation_mode",
+      "breakpoints": true
     }
   ]
 }

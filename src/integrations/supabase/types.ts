@@ -204,6 +204,7 @@ export type Database = {
           bible: Json
           character_ids: string[]
           created_at: string
+          generation_mode: string
           id: string
           lease_token: string | null
           lease_until: string | null
@@ -220,6 +221,7 @@ export type Database = {
           bible: Json
           character_ids?: string[]
           created_at?: string
+          generation_mode?: string
           id?: string
           lease_token?: string | null
           lease_until?: string | null
@@ -236,6 +238,7 @@ export type Database = {
           bible?: Json
           character_ids?: string[]
           created_at?: string
+          generation_mode?: string
           id?: string
           lease_token?: string | null
           lease_until?: string | null

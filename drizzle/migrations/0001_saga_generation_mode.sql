@@ -1,0 +1,1 @@
+ALTER TABLE public.sagas ADD COLUMN generation_mode text NOT NULL DEFAULT 'local' CHECK(generation_mode IN ('local','ai'));

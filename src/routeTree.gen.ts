@@ -10,33 +10,80 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as PainelRouteImport } from './routes/painel'
+import { Route as PersonagensRouteImport } from './routes/personagens'
+import { Route as SagaSagaIdNumberRouteImport } from './routes/saga.$sagaId.$number'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PainelRoute = PainelRouteImport.update({
+  id: '/painel',
+  path: '/painel',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PersonagensRoute = PersonagensRouteImport.update({
+  id: '/personagens',
+  path: '/personagens',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SagaSagaIdNumberRoute = SagaSagaIdNumberRouteImport.update({
+  id: '/saga/$sagaId/$number',
+  path: '/saga/$sagaId/$number',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/painel': typeof PainelRoute
+  '/personagens': typeof PersonagensRoute
+  '/saga/$sagaId/$number': typeof SagaSagaIdNumberRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/painel': typeof PainelRoute
+  '/personagens': typeof PersonagensRoute
+  '/saga/$sagaId/$number': typeof SagaSagaIdNumberRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/painel': typeof PainelRoute
+  '/personagens': typeof PersonagensRoute
+  '/saga/$sagaId/$number': typeof SagaSagaIdNumberRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    '/' | '/auth' | '/painel' | '/personagens' | '/saga/$sagaId/$number'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/auth' | '/painel' | '/personagens' | '/saga/$sagaId/$number'
+  id:
+    | '__root__'
+    | '/'
+    | '/auth'
+    | '/painel'
+    | '/personagens'
+    | '/saga/$sagaId/$number'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthRoute: typeof AuthRoute
+  PainelRoute: typeof PainelRoute
+  PersonagensRoute: typeof PersonagensRoute
+  SagaSagaIdNumberRoute: typeof SagaSagaIdNumberRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +95,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/painel': {
+      id: '/painel'
+      path: '/painel'
+      fullPath: '/painel'
+      preLoaderRoute: typeof PainelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personagens': {
+      id: '/personagens'
+      path: '/personagens'
+      fullPath: '/personagens'
+      preLoaderRoute: typeof PersonagensRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/saga/$sagaId/$number': {
+      id: '/saga/$sagaId/$number'
+      path: '/saga/$sagaId/$number'
+      fullPath: '/saga/$sagaId/$number'
+      preLoaderRoute: typeof SagaSagaIdNumberRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthRoute: AuthRoute,
+  PainelRoute: PainelRoute,
+  PersonagensRoute: PersonagensRoute,
+  SagaSagaIdNumberRoute: SagaSagaIdNumberRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

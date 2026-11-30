@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const EPISODE_COUNT = 10;
-export const characterSchema = z.object({ name: z.string().trim().min(1).max(100), nickname: z.string().trim().max(100), description: z.string().trim().max(800), traits: z.string().trim().max(800), photos: z.array(z.string().min(1).max(300)).min(1).max(12) });
+export const characterSchema = z.object({ name: z.string().trim().min(1).max(100), nickname: z.string().trim().max(100), description: z.string().trim().max(800), traits: z.string().trim().max(800), role: z.enum(['heroi','vilao']).default('heroi'), powers: z.string().trim().max(600).default(''), photos: z.array(z.string().min(1).max(300)).min(1).max(12) });
 export const sagaSchema = z.object({ title: z.string().trim().min(1).max(160), premise: z.string().trim().min(10).max(2000), tone: z.enum(['Aventura','Humor','Mistério','Drama']), visualStyle: z.enum(['Graphic novel','Mangá','Colagem pop']), characterIds: z.array(z.string().uuid()).min(1).max(8), useAI: z.boolean().default(false) });
 export const panelSchema = z.object({ number: z.number().int().min(1).max(6), setting: z.string().min(1).max(400), action: z.string().min(1).max(800), characters: z.array(z.string()).min(1).max(8), emotion: z.string().min(1).max(200), dialogue: z.array(z.object({ character: z.string(), text: z.string().min(1).max(200) })).max(3), narration: z.string().max(400), visualPrompt: z.string().min(1).max(2000), montage: z.string().min(1).max(800) });
 export const scriptSchema = z.object({ title: z.string().min(1).max(160), summary: z.string().min(1).max(1600), panels: z.array(panelSchema).min(4).max(6) }).superRefine((s,ctx)=>{ if(s.panels.some((p,i)=>p.number!==i+1)) ctx.addIssue({code:'custom',message:'Painéis devem estar em ordem consecutiva'}); });
@@ -31,16 +31,27 @@ export function localBible(premise: string): Bible {
   ];
   return bibleSchema.parse({ conflict:'Uma passagem instável ameaça dois mundos; o Eco a mantém aberta ao dividir os amigos.', resolution:beats[9], episodes:beats.map((beat,i)=>({number:i+1,title:chapterTitles[i],beat,hook:i===9?'':`O próximo passo: ${chapterTitles[i+1]}.`})) });
 }
-export function localScript(bible: Bible, number: number, names: string[], previousSummary: string, tone: string): Script {
+export type CastMember = { name: string; role: string; powers: string };
+const SFX=['KRA-BUM!','ZZZAP!','POW!','WHOOSH!','BLAM!','UAU!'];
+export function sfxFor(n:number){return SFX[(n-1)%SFX.length]!;}
+export function localScript(bible: Bible, number: number, cast: CastMember[], previousSummary: string, tone: string): Script {
   const chapter=bible.episodes[number-1];
   if(!chapter) throw new Error('A saga encerra no episódio 10');
-  const lead=names[0] ?? 'Herói'; const friend=names[1] ?? lead;
+  const heroes=cast.filter(c=>c.role!=='vilao'); const villain=cast.find(c=>c.role==='vilao');
+  const lead=heroes[0]?.name ?? cast[0]?.name ?? 'Herói'; const friend=heroes[1]?.name ?? lead;
+  const power=(c?:CastMember)=>c?.powers?.split(/[,.;]/)[0]?.trim()||'seus poderes';
   const settings=['Terraço da cidade','Antigo observatório','Mundo suspenso','Santuário da guardiã','Arquivo do observatório','Passarela entre mundos','Cidade em ruínas','Praça dos reencontros','Observatório central','Parque da cidade'];
-  const setting=settings[number-1] ?? 'Cidade';
-  const final=number===10;
-  const narration = number===1 ? chapter.beat : `Depois de ${previousSummary.slice(0,170)}, ${chapter.beat}`;
-  const actions=[`Os amigos se reúnem em ${setting.toLowerCase()}.`,chapter.beat, final?'O grupo sela a passagem; a luz se apaga e todos se abraçam.':'O grupo combina suas habilidades para superar o obstáculo.',final?'Os amigos voltam para casa. A ameaça acabou e a amizade permanece.':chapter.hook];
-  const dialogue=[{character:lead,text:number===1?'Vocês também sentiram isso?':final?'Conseguimos. Todos os mundos estão a salvo.':'Não vamos esquecer o que aprendemos.'},{character:friend,text:tone==='Humor'?'Eu sabia que devia ter trazido um lanche.':'Não precisamos enfrentar isso sozinhos.'},{character:lead,text:final?'A passagem está fechada. O Eco acabou.':'Juntos. É assim que vamos conseguir.'},{character:friend,text:final?'Agora, vamos para casa.':'Então vamos. A próxima pista nos espera.'}];
-  return scriptSchema.parse({title:chapter.title,summary:chapter.beat,panels:actions.map((action,i)=>({number:i+1,setting,action,characters:names,emotion:final?'Alívio e alegria':i===3?'Determinação':'Surpresa e coragem',dialogue:[dialogue[i]],narration:i===0?narration:i===3?(final?'FIM — a história está concluída.':chapter.hook):action,visualPrompt:`${setting}. ${action} Personagens: ${names.join(', ')}. Composição narrativa de quadrinhos, emoção ${final?'alegria':'determinação'}, identidades consistentes.`,montage:`Usar as fotos principais de ${names.join(', ')} como recortes reconhecíveis, alternar plano aberto e close, organizar os personagens em direção à ação e colocar falas acima sem cobrir rostos.`}))});
+  const setting=settings[number-1] ?? 'Cidade'; const final=number===10;
+  const all=cast.map(c=>c.name); const heroNames=heroes.length?heroes.map(h=>h.name):all;
+  const vName=villain?.name; const vPower=power(villain);
+  const funny=tone==='Humor';
+  const beats:{characters:string[];action:string;emotion:string;dialogue:{character:string;text:string}[];narration:string}[]=[
+    {characters:heroNames,action:`Os amigos se reúnem em ${setting.toLowerCase()}.`,emotion:'Empolgação',dialogue:[{character:lead,text:number===1?'Vocês também sentiram isso?':final?'É hoje. A batalha final!':'Equipe reunida! Bora!'},{character:friend,text:funny?'Eu trouxe lanche. Prioridades!':'Algo está vindo...'}],narration:number===1?chapter.beat:`Antes: ${previousSummary.slice(0,150)}`},
+    {characters:vName?[vName]:heroNames,action:vName?`${vName} surge entre nuvens negras usando ${vPower}.`:chapter.beat,emotion:'Ameaça',dialogue:vName?[{character:vName,text:final?'Esta é minha última tempestade!':'Alguns têm medo da tempestade. Eu SOU a tempestade!'}]:[{character:lead,text:'Cuidado!'}],narration:vName?`O céu escurece. ${vName} chegou!`:chapter.beat},
+    {characters:all,action:`${lead} responde com ${power(heroes[0])} enquanto ${friend} usa ${power(heroes[1]??heroes[0])}.`,emotion:'Ação total',dialogue:[{character:lead,text:'Agora é com a gente!'},...(vName?[{character:vName,text:funny?'Ei! Isso desarrumou meu cabelo!':'Vocês não vão me deter!'}]:[])],narration:chapter.beat},
+    {characters:heroNames,action:final?'Os amigos unem todos os poderes num só golpe.':'Os amigos percebem uma pista escondida.',emotion:'Determinação',dialogue:[{character:friend,text:final?'Todos juntos, AGORA!':'Olha isso! Uma pista!'}],narration:final?'A amizade é o maior poder de todos.':'Nem tudo é o que parece...'},
+    {characters:final?all:heroNames,action:final?`${vName??'A ameaça'} é derrotada e a paz volta à cidade.`:chapter.hook,emotion:final?'Alegria':'Suspense',dialogue:[{character:lead,text:final?'Conseguimos! Fim da tempestade.':'Isso não acabou...'}],narration:final?'FIM — a história está concluída.':`Continua... ${chapter.hook}`},
+  ];
+  return scriptSchema.parse({title:chapter.title,summary:chapter.beat,panels:beats.map((b,i)=>({number:i+1,setting,...b,visualPrompt:`${setting}. ${b.action} Personagens: ${b.characters.join(', ')}. Quadrinho dinâmico, rostos fiéis às fotos.`,montage:`Usar as fotos de ${b.characters.join(', ')} com rostos visíveis, efeitos de poder e balões sem cobrir rostos.`}))});
 }
 export function meta(title:string,description:string) { return {meta:[{title:`${title} | Saga dos Amigos`},{name:'description',content:description},{property:'og:title',content:`${title} | Saga dos Amigos`},{property:'og:description',content:description},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}; }

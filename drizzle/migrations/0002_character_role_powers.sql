@@ -1,0 +1,1 @@
+ALTER TABLE public.characters ADD COLUMN role text NOT NULL DEFAULT 'heroi' CHECK (role IN ('heroi','vilao')), ADD COLUMN powers text NOT NULL DEFAULT '';

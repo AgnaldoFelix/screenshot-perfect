@@ -1,0 +1,10 @@
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { useState } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { AppShell } from '@/components/app-shell';
+import { meta } from '@/lib/saga-domain';
+export const Route=createFileRoute('/auth')({head:()=>meta('Entrar','Entre no seu universo privado de quadrinhos.'),component:Auth});
+function Auth(){const navigate=useNavigate();const [mode,setMode]=useState<'in'|'up'>('in');const [email,setEmail]=useState('');const [password,setPassword]=useState('');const [msg,setMsg]=useState('');const [busy,setBusy]=useState(false);
+async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);setMsg('');const r=mode==='in'?await supabase.auth.signInWithPassword({email,password}):await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}});setBusy(false);if(r.error){setMsg(r.error.message);return;}if(mode==='up'&&!r.data.session){setMsg('Confira seu e-mail para confirmar a conta.');return;}navigate({to:'/'});}
+return <AppShell><div className="auth-layout"><form className="form-grid" onSubmit={submit}><p className="eyebrow">Universo privado</p><h1 className="section-title">{mode==='in'?'Entrar':'Criar conta'}</h1><div className="form-field"><label htmlFor="email">E-mail</label><input id="email" type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></div><div className="form-field"><label htmlFor="password">Senha</label><input id="password" type="password" required minLength={6} value={password} onChange={e=>setPassword(e.target.value)}/></div>{msg&&<p className="inline-error" role="alert">{msg}</p>}<Button type="submit" disabled={busy}>{mode==='in'?'Entrar':'Criar conta'}</Button><button type="button" className="auth-switch" onClick={()=>setMode(mode==='in'?'up':'in')}>{mode==='in'?'Ainda não tem conta? Criar conta':'Já tem conta? Entrar'}</button></form></div></AppShell>;}

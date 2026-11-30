@@ -23,6 +23,8 @@ export type Database = {
           name: string
           nickname: string
           owner_id: string
+          powers: string
+          role: string
           traits: string
         }
         Insert: {
@@ -33,6 +35,8 @@ export type Database = {
           name: string
           nickname?: string
           owner_id: string
+          powers?: string
+          role?: string
           traits?: string
         }
         Update: {
@@ -43,6 +47,8 @@ export type Database = {
           name?: string
           nickname?: string
           owner_id?: string
+          powers?: string
+          role?: string
           traits?: string
         }
         Relationships: []

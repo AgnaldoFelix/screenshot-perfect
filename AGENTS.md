@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Public comic reads use a server publishable client and explicit public flags with approved-only episode RLS; private owner workflows remain scoped by owner even when public SELECT is allowed.
+- Official seasons are fully illustrated ahead of time and published by a transactional daily SQL job, avoiding long image generations inside short scheduled HTTP callbacks and preventing duplicate daily releases.
+- Official reference and comic media are CDN asset pointers; only approved episodes expose their panel paths through public reads.

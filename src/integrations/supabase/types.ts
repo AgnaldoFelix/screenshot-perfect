@@ -19,6 +19,7 @@ export type Database = {
           created_at: string
           description: string
           id: string
+          is_public: boolean
           main_photo: string | null
           name: string
           nickname: string
@@ -27,10 +28,12 @@ export type Database = {
           role: string
           traits: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
           id?: string
+          is_public?: boolean
           main_photo?: string | null
           name: string
           nickname?: string
@@ -43,6 +46,7 @@ export type Database = {
           created_at?: string
           description?: string
           id?: string
+          is_public?: boolean
           main_photo?: string | null
           name?: string
           nickname?: string
@@ -59,19 +63,22 @@ export type Database = {
           id: string
           number: number
           owner_id: string
+          release_at: string | null
           saga_id: string
-          script: Json
+          script: NonNullable<Json>
           status: string
           summary: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           number: number
           owner_id: string
+          release_at?: string | null
           saga_id: string
-          script: Json
+          script: NonNullable<Json>
           status?: string
           summary: string
           title: string
@@ -81,8 +88,9 @@ export type Database = {
           id?: string
           number?: number
           owner_id?: string
+          release_at?: string | null
           saga_id?: string
-          script?: Json
+          script?: NonNullable<Json>
           status?: string
           summary?: string
           title?: string
@@ -108,6 +116,7 @@ export type Database = {
           saga_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           episode_number: number
@@ -140,15 +149,16 @@ export type Database = {
       }
       panels: {
         Row: {
-          content: Json
+          content: NonNullable<Json>
           episode_id: string
           id: string
           image_path: string
           number: number
           owner_id: string
         }
+        ComputedFields: never
         Insert: {
-          content: Json
+          content: NonNullable<Json>
           episode_id: string
           id?: string
           image_path: string
@@ -156,7 +166,7 @@ export type Database = {
           owner_id: string
         }
         Update: {
-          content?: Json
+          content?: NonNullable<Json>
           episode_id?: string
           id?: string
           image_path?: string
@@ -181,6 +191,7 @@ export type Database = {
           owner_id: string
           path: string
         }
+        ComputedFields: never
         Insert: {
           character_id: string
           created_at?: string
@@ -207,51 +218,58 @@ export type Database = {
       }
       sagas: {
         Row: {
-          bible: Json
+          bible: NonNullable<Json>
           character_ids: string[]
           created_at: string
           generation_mode: string
           id: string
+          is_public: boolean
           lease_token: string | null
           lease_until: string | null
           next_due: string
           owner_id: string
           pause_reason: string | null
           premise: string
+          prepared_season: boolean
           status: string
           title: string
           tone: string
           visual_style: string
         }
+        ComputedFields: never
         Insert: {
-          bible: Json
+          bible: NonNullable<Json>
           character_ids?: string[]
           created_at?: string
           generation_mode?: string
           id?: string
+          is_public?: boolean
           lease_token?: string | null
           lease_until?: string | null
           next_due?: string
           owner_id: string
           pause_reason?: string | null
           premise: string
+          prepared_season?: boolean
           status?: string
           title: string
           tone?: string
           visual_style?: string
         }
         Update: {
-          bible?: Json
+          bible?: NonNullable<Json>
           character_ids?: string[]
           created_at?: string
           generation_mode?: string
           id?: string
+          is_public?: boolean
           lease_token?: string | null
           lease_until?: string | null
           next_due?: string
           owner_id?: string
           pause_reason?: string | null
           premise?: string
+          prepared_season?: boolean
           status?: string
           title?: string
           tone?: string
@@ -280,6 +298,10 @@ export type Database = {
           p_token: string
         }
         Returns: string
+      }
+      publish_daily_comics: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
     }
     Enums: {

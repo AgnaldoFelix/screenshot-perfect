@@ -1,6 +1,5 @@
 # Saga dos Amigos
-- [ ] Interface de revista, biblioteca e leitor de episódios.
-- [ ] Contas, personagens, múltiplas fotos privadas e criação de sagas.
-- [ ] Bíblia com 10 capítulos e montagem sem API paga.
-- [ ] Geração sequencial idempotente, aprovação, edição e regeneração.
-- [ ] Agendamento diário, logs, documentação e testes.
+- [ ] Biblioteca, personagens e leitor públicos, preservando material privado de outros usuários.
+- [ ] Importar as referências enviadas e criar elenco e enredo oficial.
+- [ ] Geração automática diária e publicação sem aprovação, com dez capítulos e controle de duplicidade.
+- [ ] Testar leitura pública e automação; documentar e salvar alterações.

@@ -1,11 +1,13 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { AppShell } from '@/components/app-shell';
 import { RequireAuth } from '@/components/require-auth';
-import { episodeQuery } from '@/lib/saga-queries';
+import { episodeQuery, publicEpisodeQuery } from '@/lib/saga-queries';
+import { PhotoComic } from '@/components/photo-comic';
 import { meta, panelSchema } from '@/lib/saga-domain';
-export const Route=createFileRoute('/saga/$sagaId/$number')({validateSearch:(s:Record<string,unknown>):{studio?:boolean|undefined}=>({studio:s['studio']===true||s['studio']==='true'||undefined}),head:()=>meta('Episódio','Leia o episódio da sua saga.'),component:Page});
-function Page(){return <AppShell><RequireAuth><Reader/></RequireAuth></AppShell>;}
+export const Route=createFileRoute('/saga/$sagaId/$number')({validateSearch:(s:Record<string,unknown>):{studio?:boolean|undefined}=>({studio:s['studio']===true||s['studio']==='true'||undefined}),loaderDeps:({search})=>({studio:!!search.studio}),loader:({context,params,deps})=>deps.studio?null:context.queryClient.ensureQueryData(publicEpisodeQuery(params.sagaId,Math.min(10,Math.max(1,Number(params.number)||1)))),head:({loaderData,params})=>meta(loaderData?.episode.title??`Capítulo ${params.number}`,loaderData?.episode.summary??'Leia as aventuras de Saga dos Amigos em quadrinhos.'),component:Page});
+function Page(){const {studio}=Route.useSearch();return <AppShell>{studio?<RequireAuth><Reader/></RequireAuth>:<PublicReader/>}</AppShell>;}
+function PublicReader(){const {sagaId,number}=Route.useParams();const n=Math.min(10,Math.max(1,Number(number)||1));const {data}=useSuspenseQuery(publicEpisodeQuery(sagaId,n));const prev=data.available.filter(x=>x<n).at(-1);const next=data.available.find(x=>x>n);return <article className="reader official-reader"><header className="reader-heading"><Link to="/" className="reader-back">← Todos os capítulos</Link><p className="eyebrow">Temporada 01 · Capítulo {String(n).padStart(2,'0')} / 10</p><h1>{data.episode.title}</h1></header><div className="official-comic-page">{data.panels.map(p=>{const c=panelSchema.safeParse(p.content);return c.success&&c.data.montage==='official-photo-comic'?<PhotoComic key={p.id} panel={c.data} characters={data.characters}/>:<figure key={p.id} className="comic-panel"><img src={p.imageUrl} alt={c.success?c.data.action:`Quadro ${p.number}`} loading="lazy"/></figure>;})}</div>{n===10?<div className="finished-banner"><h2>FIM</h2><p>A cidade voltou a respirar. E a amizade ficou.</p></div>:!next&&<p className="chapter-ending">Continua amanhã…</p>}<nav className="reader-nav">{prev?<Link to="/saga/$sagaId/$number" params={{sagaId,number:String(prev)}}>← Anterior</Link>:<span/>}<Link to="/">Biblioteca</Link>{next?<Link to="/saga/$sagaId/$number" params={{sagaId,number:String(next)}}>Próximo →</Link>:<span/>}</nav></article>;}
 function Reader(){const {sagaId,number}=Route.useParams();const {studio}=Route.useSearch();const n=Math.min(10,Math.max(1,Number(number)||1));const {data,isLoading,error}=useQuery(episodeQuery(sagaId,n,!!studio));
 if(isLoading)return <div className="loading-page">Virando a página…</div>;if(error||!data)return <p className="inline-error">Este episódio ainda não está disponível.</p>;
 const prev=data.available.filter(x=>x<n).at(-1);const next=data.available.find(x=>x>n);

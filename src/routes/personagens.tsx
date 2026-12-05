@@ -1,13 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { AppShell } from '@/components/app-shell';
-import { RequireAuth } from '@/components/require-auth';
-import { CharacterForm } from '@/components/saga-forms';
-import { Button } from '@/components/ui/button';
-import { libraryQuery } from '@/lib/saga-queries';
+import { publicLibraryQuery } from '@/lib/saga-queries';
 import { meta } from '@/lib/saga-domain';
-export const Route=createFileRoute('/personagens')({head:()=>meta('Personagens','Heróis e vilões do seu universo.'),component:Page});
-function Page(){return <AppShell><RequireAuth><Characters/></RequireAuth></AppShell>;}
-function Characters(){const {data}=useQuery(libraryQuery());const [open,setOpen]=useState(false);return <div className="page-heading"><div className="admin-row"><h1 className="section-title">Personagens</h1><Button onClick={()=>setOpen(true)}><Plus/>Novo personagem</Button></div><div className="character-grid">{(data?.characters??[]).map(c=><article key={c.id} className="character-card"><img className="character-portrait" src={c.photoUrl} alt={c.nickname||c.name}/><div className="character-details"><span className="status-tag">{c.role==='vilao'?'Vilã(o)':'Herói'}</span><h3>{c.nickname||c.name}</h3><p>{c.name}</p>{c.powers&&<p><strong>Poderes:</strong> {c.powers}</p>}{c.traits&&<p>{c.traits}</p>}</div></article>)}</div><CharacterForm open={open} onOpenChange={setOpen}/></div>;}
+export const Route=createFileRoute('/personagens')({loader:({context})=>context.queryClient.ensureQueryData(publicLibraryQuery()),head:()=>meta('Elenco oficial','Conheça Psi-Fênix, Apolo, Vértice, Mentalis e a vilã Tempestade, seus poderes e suas relações.'),component:Page});
+function Page(){const {data}=useSuspenseQuery(publicLibraryQuery());return <AppShell><div className="library-heading"><div><p className="eyebrow">Rostos conhecidos. Poderes extraordinários.</p><h1>Os personagens</h1></div></div><div className="character-grid official-characters">{data.characters.map(c=><article key={c.id} className="character-card"><img className="official-portrait" src={c.photoUrl} alt={c.name}/><div className="character-details"><span className={`status-tag ${c.role==='vilao'?'gold':''}`}>{c.role==='vilao'?'Vilã':'Herói'}</span><h2>{c.nickname||c.name}</h2><p>{c.name}</p><p className="character-powers">{c.powers}</p><p>{c.description}</p></div></article>)}</div></AppShell>;}

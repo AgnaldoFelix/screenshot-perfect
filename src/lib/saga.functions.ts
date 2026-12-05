@@ -67,10 +67,11 @@ export const getPublicEpisode = createServerFn({ method: 'GET' }).inputValidator
   const db = publicComicsClient();
   const {data:episode,error} = await db.from('episodes').select('id,saga_id,number,title,summary,script,status,created_at').eq('saga_id',data.sagaId).eq('number',data.number).eq('status','approved').single();
   if(error || !episode) throw new Error('Este episódio ainda não está disponível.');
-  const [p,a] = await Promise.all([
+   const [p,a,c] = await Promise.all([
     db.from('panels').select('id,number,content,image_path').eq('episode_id',episode.id).order('number').limit(6),
     db.from('episodes').select('number').eq('saga_id',data.sagaId).eq('status','approved').order('number').limit(10),
+     db.from('characters').select('name,nickname,role,powers,main_photo').eq('is_public',true).order('created_at').limit(50),
   ]);
-  if(p.error || a.error) throw new Error('Não foi possível abrir este episódio.');
-  return { episode, panels:(p.data ?? []).map(panel => ({...panel,imageUrl:officialImage(panel.image_path)})), available:(a.data ?? []).map(ep => ep.number) };
+   if(p.error || a.error || c.error) throw new Error('Não foi possível abrir este episódio.');
+   return { episode, panels:(p.data ?? []).map(panel => ({...panel,imageUrl:officialImage(panel.image_path)})), available:(a.data ?? []).map(ep => ep.number), characters:(c.data ?? []).map(character => ({...character,photoUrl:officialImage(character.main_photo)})) };
 });

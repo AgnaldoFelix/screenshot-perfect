@@ -32,3 +32,4 @@ use the editor.
 - Public comic reads use a server publishable client and explicit public flags with approved-only episode RLS; private owner workflows remain scoped by owner even when public SELECT is allowed.
 - Official seasons are fully illustrated ahead of time and published by a transactional daily SQL job, avoiding long image generations inside short scheduled HTTP callbacks and preventing duplicate daily releases.
 - Official reference and comic media are CDN asset pointers; only approved episodes expose their panel paths through public reads.
+- Official photo-comic panels pair each speaker's public reference portrait with their dialogue in the reader; keep episode scripts in the database so unreleased chapters never ship in browser source.

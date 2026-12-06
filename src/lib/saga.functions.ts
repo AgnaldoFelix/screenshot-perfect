@@ -16,8 +16,8 @@ export const createCharacter=createServerFn({method:'POST'}).middleware([require
   const {error:photoError}=await context.supabase.from('photos').insert(data.photos.map(path=>({owner_id:context.userId,character_id:character.id,path})));if(photoError)throw new Error(photoError.message);return character;
 });
 export const createSaga=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(input=>sagaSchema.parse(input)).handler(async({data,context})=>{
-  const {data:chars,error}=await context.supabase.from('characters').select('id,name,nickname').in('id',data.characterIds).limit(8);if(error||chars?.length!==data.characterIds.length)throw new Error('Selecione personagens da sua conta');
-  const bible=data.useAI?await (await import('./saga-ai.server')).aiBible(data,chars.map(c=>c.nickname||c.name)):localBible(data.premise);
+  const {data:chars,error}=await context.supabase.from('characters').select('id,name,nickname,description,powers,role').in('id',data.characterIds).limit(8);if(error||chars?.length!==data.characterIds.length)throw new Error('Selecione personagens da sua conta');
+  const bible=data.useAI?await (await import('./saga-ai.server')).aiBible(data,chars.map(c=>`${c.nickname||c.name} (${c.role==='vilao'?'vilã(o)':'herói'}; personalidade: ${c.description}; poderes: ${c.powers||'—'})`)):localBible(data.premise);
   const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
   const {data:saga,error:se}=await supabaseAdmin.from('sagas').insert({owner_id:context.userId,title:data.title,premise:data.premise,tone:data.tone,visual_style:data.visualStyle,character_ids:data.characterIds,bible,generation_mode:data.useAI?'ai':'local'}).select().single();if(se)throw new Error(se.message);return saga;
 });
